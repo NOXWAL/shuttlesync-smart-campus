@@ -1,7 +1,7 @@
 # 🚌 ShuttleSync 2.0 — Know Before You Go
 ### Enterprise Fleet Management & Smart Campus Mobility Platform
 **Lovely Professional University (LPU), Phagwara, Punjab, India**  
-**INT335 Design Thinking Assignment (Project P05: Waiting for the Shuttle)**
+**MLS Hackday<3**
 
 [![Deploy ShuttleSync to GitHub Pages](https://github.com/manas0306-ops/shuttlesync-smart-campus/actions/workflows/deploy.yml/badge.svg)](https://github.com/manas0306-ops/shuttlesync-smart-campus/actions/workflows/deploy.yml)
 [![Live Application](https://img.shields.io/badge/Live%20App-GitHub%20Pages-2563eb?style=flat&logo=github)](https://manas0306-ops.github.io/shuttlesync-smart-campus/)
@@ -9,10 +9,10 @@
 
 > **Live Production URL:** [https://manas0306-ops.github.io/shuttlesync-smart-campus/](https://manas0306-ops.github.io/shuttlesync-smart-campus/)  
 > **GitHub Repository:** [https://github.com/manas0306-ops/shuttlesync-smart-campus](https://github.com/manas0306-ops/shuttlesync-smart-campus)  
-> **Course / Project:** INT335 Design Thinking — Project P05 (Waiting for the Shuttle)  
+> **Course / Project:** **MLS Hackday<3**  
 > **Institution:** Lovely Professional University (LPU), Phagwara, Punjab, India  
-> **Lead Full-Stack Developer & Product Architect:** Maanas Pandey ([@manas0306-ops](https://github.com/manas0306-ops) / krishnamanas1224@gmail.com)
-
+> **Lead Full-Stack Developer & Product Architect:** Maanas Pandey & Ujjwal Tyagi ([@manas0306-ops](https://github.com/manas0306-ops) / krishnamanas1224@gmail.com / [@NOXWAL](https://github.com/NOXWAL) ujjwaltyagi1710@gmail.com)
+q
 ---
 
 ## 🌟 Overview & Enterprise Design Philosophy
@@ -116,11 +116,11 @@ npm run build
 
 ## 👤 Author & Contribution
 
-Developed with ❤️ by **Maanas Pandey**  
-- **GitHub Profile:** [@manas0306-ops](https://github.com/manas0306-ops)  
-- **Email:** [krishnamanas1224@gmail.com](mailto:krishnamanas1224@gmail.com)  
-- **Registration ID:** 12214589  
-- **Assignment:** INT335 Design Thinking (Project P05 — Waiting for the Shuttle)  
+Developed with ❤️ by **Maanas Pandey & Ujjwal Tyagi**  
+- **GitHub Profile:** [@manas0306-ops](https://github.com/manas0306-ops) & [@NOXWAL](https://github.com/NOXWAL) ujjwaltyagi1710@gmail.com)  
+- **Email:** [krishnamanas1224@gmail.com](mailto:krishnamanas1224@gmail.com) & [ujjwaltyagi1710@gmai.com](mailto:ujjwaltyagi1710@gmail.com)
+- **Registration ID:** 12514759 --> Maanas Pandey , 120612070 --> Ujjwal tyagi  
+- **Assignment:** **MLS Hackday<3**
 - **Institution:** Lovely Professional University, Punjab, India  
 
 © 2026 ShuttleSync Platform. Released under the MIT License.
