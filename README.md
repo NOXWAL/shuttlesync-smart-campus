@@ -11,8 +11,7 @@
 > **GitHub Repository:** [https://github.com/manas0306-ops/shuttlesync-smart-campus](https://github.com/manas0306-ops/shuttlesync-smart-campus)  
 > **Course / Project:** **MLS Hackday<3**  
 > **Institution:** Lovely Professional University (LPU), Phagwara, Punjab, India  
-> **Lead Full-Stack Developer & Product Architect:** Maanas Pandey & Ujjwal Tyagi ([@manas0306-ops](https://github.com/manas0306-ops) / krishnamanas1224@gmail.com / [@NOXWAL](https://github.com/NOXWAL) ujjwaltyagi1710@gmail.com)
-q
+> **Collaborators:** Maanas Pandey ([@manas0306-ops](https://github.com/manas0306-ops) / krishnamanas1224@gmail.com) & Ujjwal Tyagi ([@NOXWAL](https://github.com/NOXWAL) / ujjwaltyagi1710@gmail.com)
 ---
 
 ## 🌟 Overview & Enterprise Design Philosophy
@@ -67,12 +66,26 @@ All stop coordinates and route polylines directly correspond to real Lovely Prof
 
 ---
 
-## 🔐 Authentication & Security
+## 🔐 Role-Based Authentication & Strict Isolation (4 Roles)
 
-- **Dual-Mode Backend:** Seamlessly integrates with live Supabase GoTrue Auth when environment variables are supplied, with automatic failover to an offline persistent database (`shuttlesync_registered_users_db` & `shuttlesync_active_session`).
-- **Single-Password Credential Security:** One account = one registered identity = one current password credential. Changing passwords in the Profile Modal immediately updates the active credential.
-- **Persistent Sessions:** Stored in browser storage with automatic session restore on page refresh and browser restart.
-- **Demo Quick-Fill:** One-tap demo authentication using `12214589` / `student@lpu.in` with password `Student@123`.
+- **Strict Role Separation:** Every account has a single explicit `role` (`admin`, `staff`, `student`, or `guest`) with zero cross-role access.
+- **PBKDF2-HMAC-SHA256 Password Hashing:** All passwords are salted with a random 16-byte salt and hashed with 100,000 iterations of PBKDF2-HMAC-SHA256.
+- **Server-Side RBAC & Signed Sessions:** `server/authServer.mjs` issues `HttpOnly; SameSite=Strict` HMAC-SHA256 signed cookies and rejects unauthorized cross-role requests or privilege escalation on `/api/auth/register` with `403 Forbidden`.
+- **Predefined Seed Accounts (password: `password123`):**
+  - **Admin:** `admin@project.com` (`#admin`)
+  - **Staff:** `staff@project.com` (`#staff`)
+  - **Student:** `student@project.com` (`#student`)
+  - **Guest:** `guest@project.com` (`#guest`)
+
+---
+
+## 🧪 Automated RBAC Test Suite
+
+```bash
+npm test
+```
+
+Runs `tests/rbac.test.mjs` verifying 4-role login (`200 OK`), invalid credential rejection (`403 Forbidden`), cross-role blocking (`403 Forbidden`), public `/register` privilege-escalation blocking (`403 Forbidden`), IDOR protection, and immediate logout session invalidation.
 
 ---
 
@@ -114,13 +127,14 @@ npm run build
 
 ---
 
-## 👤 Author & Contribution
+## 👥 Authors & Collaborators
 
-Developed with ❤️ by **Maanas Pandey & Ujjwal Tyagi**  
-- **GitHub Profile:** [@manas0306-ops](https://github.com/manas0306-ops) & [@NOXWAL](https://github.com/NOXWAL) ujjwaltyagi1710@gmail.com)  
-- **Email:** [krishnamanas1224@gmail.com](mailto:krishnamanas1224@gmail.com) & [ujjwaltyagi1710@gmai.com](mailto:ujjwaltyagi1710@gmail.com)
-- **Registration ID:** 12514759 --> Maanas Pandey , 120612070 --> Ujjwal tyagi  
-- **Assignment:** **MLS Hackday<3**
+Built in collaboration by:
+- **Maanas Pandey** — [@manas0306-ops](https://github.com/manas0306-ops) ([krishnamanas1224@gmail.com](mailto:krishnamanas1224@gmail.com))
+- **Ujjwal Tyagi** — [@NOXWAL](https://github.com/NOXWAL) ([ujjwaltyagi1710@gmail.com](mailto:ujjwaltyagi1710@gmail.com))
+
+- **Registration ID:** `12514759` (Maanas Pandey) • `120612070` (Ujjwal Tyagi)  
+- **Event:** **MLS Hackday<3**  
 - **Institution:** Lovely Professional University, Punjab, India  
 
 © 2026 ShuttleSync Platform. Released under the MIT License.
