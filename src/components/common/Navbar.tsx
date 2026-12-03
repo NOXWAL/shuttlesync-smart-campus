@@ -70,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleRoleChange = (role: UserRole) => {
     setUserRole(role);
-    if (role === 'driver') onSelectTab('driver');
+    if (role === 'staff') onSelectTab('staff');
     else if (role === 'admin') onSelectTab('admin');
     else onSelectTab(isAuthenticated ? 'dashboard' : 'tracking');
     setMobileMenuOpen(false);
@@ -155,14 +155,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Student
               </button>
               <button
-                onClick={() => handleRoleChange('driver')}
+                onClick={() => handleRoleChange('staff')}
                 className={`px-2.5 py-1 rounded-lg transition-all ${
-                  userRole === 'driver'
+                  userRole === 'staff'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Driver
+                Staff
               </button>
               <button
                 onClick={() => handleRoleChange('admin')}
@@ -303,10 +303,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Student
               </button>
               <button
-                onClick={() => handleRoleChange('driver')}
-                className={`px-2.5 py-1 rounded-lg ${userRole === 'driver' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                onClick={() => handleRoleChange('staff')}
+                className={`px-2.5 py-1 rounded-lg ${userRole === 'staff' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
               >
-                Driver
+                Staff
               </button>
               <button
                 onClick={() => handleRoleChange('admin')}

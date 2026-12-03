@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useSimulation } from '../../context/SimulationContext';
+import { useAuth } from '../../context/AuthContext';
 import {
   Bell,
   AlertTriangle,
@@ -14,7 +14,8 @@ import {
 } from 'lucide-react';
 
 export const NotificationListView: React.FC = () => {
-  const { userRole, shuttles } = useSimulation();
+  const { user } = useAuth();
+  const canBroadcast = user?.role === 'admin' || user?.role === 'staff';
 
   const [filter, setFilter] = useState<'all' | 'delays' | 'crowd' | 'broadcasts'>('all');
   const [broadcastTitle, setBroadcastTitle] = useState('');
@@ -109,7 +110,7 @@ export const NotificationListView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {userRole !== 'student' && (
+          {canBroadcast && (
             <button
               onClick={() => setShowBroadcastForm(!showBroadcastForm)}
               className="py-1.5 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors shadow-2xs flex items-center gap-1.5"

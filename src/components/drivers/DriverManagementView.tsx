@@ -20,8 +20,7 @@ import {
 } from 'lucide-react';
 
 export const DriverManagementView: React.FC = () => {
-  const { isAuthenticated, user } = useAuth();
-  const { userRole } = useSimulation();
+  const { user } = useAuth();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDriver, setSelectedDriver] = useState<DriverRecord | null>(CAMPUS_DRIVERS[0]);
@@ -35,7 +34,7 @@ export const DriverManagementView: React.FC = () => {
     return matchesSearch && matchesStatus;
   });
 
-  const isAuthorized = userRole === 'admin' || userRole === 'driver';
+  const isAuthorized = user?.role === 'admin' || user?.role === 'staff';
 
   return (
     <div className="space-y-6">

@@ -15,22 +15,30 @@ import { AnalyticsDashboardView } from './components/analytics/AnalyticsDashboar
 import { SimulationSettingsView } from './components/settings/SimulationSettingsView';
 import { RoutePlannerView } from './components/planner/RoutePlannerView';
 import { DesignThinkingDocView } from './components/designThinking/DesignThinkingDocView';
+import { AdminPortalView } from './components/portals/AdminPortalView';
+import { StaffPortalView } from './components/portals/StaffPortalView';
+import { StudentPortalView } from './components/portals/StudentPortalView';
+import { GuestPortalView } from './components/portals/GuestPortalView';
 import { LoginPage } from './components/auth/LoginPage';
 import { RegisterPage } from './components/auth/RegisterPage';
 import { ForgotPasswordModal } from './components/auth/ForgotPasswordModal';
 import { ProfileModal } from './components/auth/ProfileModal';
-import { Compass, Bus } from 'lucide-react';
+import { ForbiddenView } from './components/auth/ForbiddenView';
+import { getDashboardRouteForRole, isTabAllowedForRole } from './lib/rbacCrypto';
+import { UserRole } from './types';
+import { Bus } from 'lucide-react';
 
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, isLoading } = useAuth();
-  const { userRole } = useSimulation();
+  const { setUserRole } = useSimulation();
 
-  // Collapsible sidebar state (default: expanded on desktop)
+  // Collapsible sidebar state on desktop + drawer state on mobile
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Hash-based navigation for single-page app robustness
   const [activeTab, setActiveTab] = useState<string>(() => {
-    const hash = window.location.hash.replace('#', '');
+    const hash = window.location.hash.replace('#', '').replace(/^\//, '');
     return hash || 'overview';
   });
 
@@ -39,9 +47,18 @@ const AppContent: React.FC = () => {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Keep simulation role synced strictly with authenticated user role
+  useEffect(() => {
+    if (user?.role) {
+      setUserRole(user.role);
+    } else {
+      setUserRole('guest');
+    }
+  }, [user?.role, setUserRole]);
+
   useEffect(() => {
     const handleHashChange = () => {
-      const hash = window.location.hash.replace('#', '');
+      const hash = window.location.hash.replace('#', '').replace(/^\//, '');
       if (hash) setActiveTab(hash);
     };
 
@@ -50,14 +67,15 @@ const AppContent: React.FC = () => {
   }, []);
 
   const handleSelectTab = (tab: string) => {
-    setActiveTab(tab);
-    window.location.hash = tab;
+    const cleanTab = tab.replace(/^\//, '');
+    setActiveTab(cleanTab);
+    window.location.hash = cleanTab;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleAuthSuccess = () => {
+  const handleAuthSuccess = (role: UserRole) => {
     setAuthModalMode(null);
-    handleSelectTab('overview');
+    handleSelectTab(getDashboardRouteForRole(role));
   };
 
   if (isLoading) {
@@ -73,27 +91,32 @@ const AppContent: React.FC = () => {
     );
   }
 
+  const currentRole = user?.role || null;
+  const isRouteAllowed = isTabAllowedForRole(activeTab, currentRole);
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex font-sans antialiased selection:bg-blue-600 selection:text-white">
       {/* Desktop Animated Shuttle Cursor */}
       <ShuttleCursor />
 
-      {/* Fixed Collapsible Left Sidebar */}
+      {/* Fixed Collapsible Left Sidebar + Mobile Drawer */}
       <Sidebar
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed(prev => !prev)}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
         onOpenProfile={() => {
           if (isAuthenticated) setProfileModalOpen(true);
           else setAuthModalMode('login');
         }}
       />
 
-      {/* Main Content Area (Offset by Sidebar Width) */}
+      {/* Main Content Area (Responsive offset on lg+) */}
       <div
-        className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${
-          isSidebarCollapsed ? 'ml-18' : 'ml-64'
+        className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ${
+          isSidebarCollapsed ? 'lg:ml-18' : 'lg:ml-64'
         }`}
       >
         {/* Top Header */}
@@ -105,55 +128,75 @@ const AppContent: React.FC = () => {
             if (isAuthenticated) setProfileModalOpen(true);
             else setAuthModalMode('login');
           }}
+          onOpenMobileMenu={() => setMobileSidebarOpen(true)}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
         />
 
         {/* Viewport Content */}
-        <main className="flex-1 p-6 max-w-7xl w-full mx-auto space-y-6">
-          {/* 1. OVERVIEW & LIVE MAP (Core Fleet Management Dashboard) */}
-          {(activeTab === 'overview' || activeTab === 'live-map' || activeTab === 'tracking') && (
-            <FleetDashboardView onNavigateTab={handleSelectTab} />
-          )}
-
-          {/* 2. SHUTTLE FLEET MANAGEMENT TABLE */}
-          {activeTab === 'fleet' && (
-            <VehicleManagementView onNavigateTab={handleSelectTab} />
-          )}
-
-          {/* 3. DRIVERS MANAGEMENT */}
-          {activeTab === 'drivers' && <DriverManagementView />}
-
-          {/* 4. ROUTE MANAGEMENT */}
-          {activeTab === 'routes' && (
-            <RouteManagementView onNavigateTab={handleSelectTab} />
-          )}
-
-          {/* 5. STUDENT TRANSIT HUB & DIRECTORY */}
-          {(activeTab === 'students' || activeTab === 'dashboard') && (
-            <StudentManagementView
-              onNavigateTab={handleSelectTab}
-              onOpenProfile={() => setProfileModalOpen(true)}
+        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+          {/* STANDALONE LOGIN & REGISTER ROUTES */}
+          {activeTab === 'login' && (
+            <LoginPage
+              isStandalone
+              onSuccess={handleAuthSuccess}
+              onSwitchToRegister={() => handleSelectTab('register')}
+              onForgotPassword={() => setForgotPasswordOpen(true)}
             />
           )}
 
-          {/* 6. PASSENGER OCCUPANCY */}
-          {activeTab === 'occupancy' && <PassengerOccupancyView />}
+          {activeTab === 'register' && (
+            <RegisterPage
+              isStandalone
+              onSuccess={handleAuthSuccess}
+              onSwitchToLogin={() => handleSelectTab('login')}
+            />
+          )}
 
-          {/* 7. NOTIFICATIONS & BROADCASTS */}
-          {activeTab === 'notifications' && <NotificationListView />}
+          {/* STRICT RBAC ROUTE GUARD */}
+          {activeTab !== 'login' && activeTab !== 'register' && !isRouteAllowed && (
+            <ForbiddenView
+              currentRole={currentRole}
+              attemptedRoute={activeTab}
+              onNavigateTab={handleSelectTab}
+              onOpenLogin={() => setAuthModalMode('login')}
+            />
+          )}
 
-          {/* 8. ANALYTICS & CARBON SAVINGS */}
-          {activeTab === 'analytics' && <AnalyticsDashboardView />}
+          {/* AUTHORIZED PORTALS & MODULES */}
+          {activeTab !== 'login' && activeTab !== 'register' && isRouteAllowed && (
+            <>
+              {activeTab === 'admin' && <AdminPortalView onNavigateTab={handleSelectTab} />}
+              {activeTab === 'staff' && <StaffPortalView onNavigateTab={handleSelectTab} />}
+              {activeTab === 'student' && <StudentPortalView onNavigateTab={handleSelectTab} />}
+              {activeTab === 'guest' && (
+                <GuestPortalView
+                  onNavigateTab={handleSelectTab}
+                  onUpgradeToStudent={() => setAuthModalMode('register')}
+                />
+              )}
 
-          {/* 9. SETTINGS & SIMULATION CONTROLS */}
-          {activeTab === 'settings' && <SimulationSettingsView />}
+              {(activeTab === 'overview' || activeTab === 'live-map' || activeTab === 'tracking') && (
+                <FleetDashboardView onNavigateTab={handleSelectTab} />
+              )}
 
-          {/* 10. MULTI-MODAL ROUTE PLANNER */}
-          {activeTab === 'planner' && <RoutePlannerView />}
-
-          {/* 11. INT335 DESIGN THINKING DOSSIER */}
-          {activeTab === 'design-thinking' && <DesignThinkingDocView />}
+              {activeTab === 'fleet' && <VehicleManagementView onNavigateTab={handleSelectTab} />}
+              {activeTab === 'drivers' && <DriverManagementView />}
+              {activeTab === 'routes' && <RouteManagementView onNavigateTab={handleSelectTab} />}
+              {(activeTab === 'students' || activeTab === 'dashboard') && (
+                <StudentManagementView
+                  onNavigateTab={handleSelectTab}
+                  onOpenProfile={() => setProfileModalOpen(true)}
+                />
+              )}
+              {activeTab === 'occupancy' && <PassengerOccupancyView />}
+              {activeTab === 'notifications' && <NotificationListView />}
+              {activeTab === 'analytics' && <AnalyticsDashboardView />}
+              {activeTab === 'settings' && <SimulationSettingsView />}
+              {activeTab === 'planner' && <RoutePlannerView />}
+              {activeTab === 'design-thinking' && <DesignThinkingDocView />}
+            </>
+          )}
         </main>
 
         {/* Footer */}
@@ -163,7 +206,7 @@ const AppContent: React.FC = () => {
             <span>•</span>
             <span>Lovely Professional University, Phagwara, Punjab</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => handleSelectTab('design-thinking')}
               className="text-blue-600 hover:underline font-semibold"
@@ -171,7 +214,7 @@ const AppContent: React.FC = () => {
               INT335 Design Thinking (P05)
             </button>
             <span>•</span>
-            <span>Lead: Maanas Pandey (12214589)</span>
+            <span>Team: Maanas Pandey (manas0306-ops) & Ujjwal Tyagi (NOXWAL)</span>
           </div>
         </footer>
       </div>
