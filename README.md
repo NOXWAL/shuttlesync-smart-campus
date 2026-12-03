@@ -3,12 +3,13 @@
 **Lovely Professional University (LPU), Phagwara, Punjab, India**  
 **MLS Hackday<3**
 
-[![Deploy ShuttleSync to GitHub Pages](https://github.com/manas0306-ops/shuttlesync-smart-campus/actions/workflows/deploy.yml/badge.svg)](https://github.com/manas0306-ops/shuttlesync-smart-campus/actions/workflows/deploy.yml)
-[![Live Application](https://img.shields.io/badge/Live%20App-GitHub%20Pages-2563eb?style=flat&logo=github)](https://manas0306-ops.github.io/shuttlesync-smart-campus/)
+[![Deploy ShuttleSync to GitHub Pages](https://github.com/NOXWAL/shuttlesync-smart-campus/actions/workflows/deploy.yml/badge.svg)](https://github.com/NOXWAL/shuttlesync-smart-campus/actions/workflows/deploy.yml)
+[![Live Application](https://img.shields.io/badge/Live%20App-GitHub%20Pages-2563eb?style=flat&logo=github)](https://NOXWAL.github.io/shuttlesync-smart-campus/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-> **Live Production URL:** [https://manas0306-ops.github.io/shuttlesync-smart-campus/](https://manas0306-ops.github.io/shuttlesync-smart-campus/)  
-> **GitHub Repository:** [https://github.com/manas0306-ops/shuttlesync-smart-campus](https://github.com/manas0306-ops/shuttlesync-smart-campus)  
+> **Deployed On:** **NOXWAL** ([ujjwaltyagi1710@gmail.com](mailto:ujjwaltyagi1710@gmail.com) • [@NOXWAL](https://github.com/NOXWAL))  
+> **Live Production URL:** [https://NOXWAL.github.io/shuttlesync-smart-campus/](https://NOXWAL.github.io/shuttlesync-smart-campus/)  
+> **GitHub Repository:** [https://github.com/NOXWAL/shuttlesync-smart-campus](https://github.com/NOXWAL/shuttlesync-smart-campus)  
 > **Course / Project:** **MLS Hackday<3**  
 > **Institution:** Lovely Professional University (LPU), Phagwara, Punjab, India  
 > **Collaborators:** Maanas Pandey ([@manas0306-ops](https://github.com/manas0306-ops) / krishnamanas1224@gmail.com) & Ujjwal Tyagi ([@NOXWAL](https://github.com/NOXWAL) / ujjwaltyagi1710@gmail.com)
