@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "server": "node server/authServer.mjs",
+    "test": "node --test tests/rbac.test.mjs"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^2.1.3",
