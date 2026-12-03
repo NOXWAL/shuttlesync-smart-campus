@@ -12,7 +12,7 @@
 > **GitHub Repository:** [https://github.com/NOXWAL/shuttlesync-smart-campus](https://github.com/NOXWAL/shuttlesync-smart-campus)  
 > **Course / Project:** **MLS Hackday<3**  
 > **Institution:** Lovely Professional University (LPU), Phagwara, Punjab, India  
-> **Collaborators:** Maanas Pandey ([@manas0306-ops](https://github.com/manas0306-ops) / krishnamanas1224@gmail.com) & Ujjwal Tyagi ([@NOXWAL](https://github.com/NOXWAL) / ujjwaltyagi1710@gmail.com)
+> **Lead Developer & Maintainer:** Ujjwal Tyagi ([@NOXWAL](https://github.com/NOXWAL) / [ujjwaltyagi1710@gmail.com](mailto:ujjwaltyagi1710@gmail.com))
 ---
 
 ## 🌟 Overview & Enterprise Design Philosophy
@@ -113,7 +113,7 @@ Runs `tests/rbac.test.mjs` verifying 4-role login (`200 OK`), invalid credential
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/manas0306-ops/shuttlesync-smart-campus.git
+git clone https://github.com/NOXWAL/shuttlesync-smart-campus.git
 cd shuttlesync-smart-campus
 
 # 2. Install dependencies
@@ -128,14 +128,13 @@ npm run build
 
 ---
 
-## 👥 Authors & Collaborators
+## 👤 Author & Maintainer
 
-Built in collaboration by:
-- **Maanas Pandey** — [@manas0306-ops](https://github.com/manas0306-ops) ([krishnamanas1224@gmail.com](mailto:krishnamanas1224@gmail.com))
-- **Ujjwal Tyagi** — [@NOXWAL](https://github.com/NOXWAL) ([ujjwaltyagi1710@gmail.com](mailto:ujjwaltyagi1710@gmail.com))
-
-- **Registration ID:** `12514759` (Maanas Pandey) • `120612070` (Ujjwal Tyagi)  
-- **Event:** **MLS Hackday<3**  
-- **Institution:** Lovely Professional University, Punjab, India  
+- **Name:** Ujjwal Tyagi
+- **GitHub:** [@NOXWAL](https://github.com/NOXWAL)
+- **Email:** [ujjwaltyagi1710@gmail.com](mailto:ujjwaltyagi1710@gmail.com)
+- **Registration ID:** `120612070`
+- **Event:** **MLS Hackday<3**
+- **Institution:** Lovely Professional University, Punjab, India
 
 © 2026 ShuttleSync Platform. Released under the MIT License.
