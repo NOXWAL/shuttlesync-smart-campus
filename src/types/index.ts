@@ -2,7 +2,7 @@ export type ShuttleStatus = 'On Time' | 'Delayed' | 'Crowded' | 'Approaching' | 
 
 export type CrowdLevel = 'Low' | 'Moderate' | 'High' | 'Full';
 
-export type UserRole = 'student' | 'driver' | 'admin';
+export type UserRole = 'admin' | 'staff' | 'student' | 'guest';
 
 export type TrafficCondition = 'Light' | 'Normal' | 'Moderate' | 'Heavy';
 
@@ -126,10 +126,42 @@ export interface UserProfile {
   email: string;
   fullName: string;
   studentId: string;
+  userCode?: string;
   role: UserRole;
+  department?: string;
+  active?: boolean;
   avatarUrl?: string;
   favoriteStopIds: string[];
   savedRouteIds: string[];
+  createdAt: string;
+}
+
+export interface RoleAuditLog {
+  id: string;
+  timestamp: string;
+  actorEmail: string;
+  actorRole: string;
+  action: string;
+  target: string;
+  status: string;
+}
+
+export interface StaffTask {
+  id: string;
+  title: string;
+  department: string;
+  status: 'Pending' | 'In Progress' | 'Completed';
+  priority: 'Low' | 'Medium' | 'High';
+  assignedTo: string;
+  updatedAt: string;
+}
+
+export interface GuestInquiry {
+  id: string;
+  userId: string;
+  email: string;
+  subject: string;
+  message: string;
   createdAt: string;
 }
 

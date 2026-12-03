@@ -1,30 +1,78 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { UserRole } from '../../types';
 import {
   Bus,
   Lock,
   Mail,
-  User,
   Eye,
   EyeOff,
   ArrowRight,
   ShieldCheck,
   AlertCircle,
   Sparkles,
+  UserCog,
+  Briefcase,
+  GraduationCap,
+  Globe,
 } from 'lucide-react';
 
 interface LoginPageProps {
   onSwitchToRegister: () => void;
   onForgotPassword: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (role: UserRole) => void;
   onClose?: () => void;
+  isStandalone?: boolean;
 }
+
+const DEMO_ACCOUNTS: Array<{
+  role: UserRole;
+  label: string;
+  email: string;
+  password: string;
+  icon: React.FC<{ className?: string }>;
+  badgeClass: string;
+}> = [
+  {
+    role: 'admin',
+    label: 'Admin',
+    email: 'admin@project.com',
+    password: 'password123',
+    icon: UserCog,
+    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
+  },
+  {
+    role: 'staff',
+    label: 'Staff',
+    email: 'staff@project.com',
+    password: 'password123',
+    icon: Briefcase,
+    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100',
+  },
+  {
+    role: 'student',
+    label: 'Student',
+    email: 'student@project.com',
+    password: 'password123',
+    icon: GraduationCap,
+    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100',
+  },
+  {
+    role: 'guest',
+    label: 'Guest',
+    email: 'guest@project.com',
+    password: 'password123',
+    icon: Globe,
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
+  },
+];
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   onSwitchToRegister,
   onForgotPassword,
   onSuccess,
   onClose,
+  isStandalone = false,
 }) => {
   const { signIn, isLiveSupabase } = useAuth();
 
@@ -40,11 +88,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setErrorMsg('');
 
     if (!identifier.trim()) {
-      setErrorMsg('Please enter your University Email or Student ID.');
+      setErrorMsg('Please enter your Email or User ID.');
       return;
     }
     if (!password) {
-      setErrorMsg('Please enter your account password.');
+      setErrorMsg('Please enter your password.');
       return;
     }
 
@@ -52,167 +100,189 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     const result = await signIn(identifier, password, rememberMe);
     setLoading(false);
 
-    if (result.success) {
-      if (onSuccess) onSuccess();
+    if (result.success && result.role) {
+      if (onSuccess) onSuccess(result.role);
     } else {
-      setErrorMsg(result.error || 'Invalid credentials. Please verify your details.');
+      setErrorMsg(result.error || 'Authentication failed.');
     }
   };
 
-  const handleDemoFill = () => {
-    setIdentifier('student@lpu.in');
-    setPassword('Student@123');
+  const handleDemoLogin = async (email: string, pass: string) => {
+    setIdentifier(email);
+    setPassword(pass);
     setErrorMsg('');
+    setLoading(true);
+    const result = await signIn(email, pass, true);
+    setLoading(false);
+    if (result.success && result.role && onSuccess) {
+      onSuccess(result.role);
+    } else if (!result.success) {
+      setErrorMsg(result.error || 'Demo login failed.');
+    }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
-      <div className="w-full max-w-md mx-auto bg-slate-900/95 backdrop-blur-2xl rounded-3xl p-7 md:p-8 border border-sky-500/25 shadow-[0_20px_60px_rgba(0,0,0,0.7)] text-slate-100 relative">
-        {onClose && (
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-md text-sm font-bold"
-          >
-            ✕
-          </button>
-        )}
+  const cardContent = (
+    <div className="w-full max-w-md mx-auto bg-white rounded-2xl p-7 md:p-8 border border-slate-200 shadow-xl text-slate-900 relative">
+      {onClose && !isStandalone && (
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 text-xs font-bold transition-colors"
+          aria-label="Close login modal"
+        >
+          ✕
+        </button>
+      )}
+
       {/* Brand Header */}
-      <div className="text-center space-y-2 mb-6">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-500 to-teal-400 p-0.5 shadow-lg shadow-sky-500/25 mb-1">
-          <div className="w-full h-full bg-[#070d1e] rounded-[14px] flex items-center justify-center">
-            <Bus className="w-7 h-7 text-sky-400" />
-          </div>
+      <div className="text-center space-y-2 mb-5">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white shadow-sm mb-1">
+          <Bus className="w-6 h-6" />
         </div>
-        <h2 className="text-2xl font-black tracking-tight text-white">Sign In to ShuttleSync</h2>
-        <p className="text-xs text-slate-400 font-medium">
-          Lovely Professional University • Campus Mobility Portal
+        <h2 className="text-xl font-black tracking-tight text-slate-900">Sign In to ShuttleSync</h2>
+        <p className="text-xs text-slate-500 font-medium">
+          Role-Based Campus Transit Control • Strict RBAC Isolation
         </p>
       </div>
 
       {/* Backend Status Pill */}
-      <div className="mb-4 flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700/60 text-[11px]">
-        <span className="text-slate-400 flex items-center gap-1.5">
-          <span className={`w-2 h-2 rounded-full ${isLiveSupabase ? 'bg-emerald-400 animate-pulse' : 'bg-sky-400'}`} />
-          {isLiveSupabase ? 'Supabase Auth Backend: Live' : 'Persistent Offline Auth Active'}
+      <div className="mb-4 flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px]">
+        <span className="text-slate-600 flex items-center gap-1.5 font-medium">
+          <span className={`w-2 h-2 rounded-full ${isLiveSupabase ? 'bg-emerald-500 animate-pulse' : 'bg-blue-600'}`} />
+          {isLiveSupabase ? 'Supabase Auth: Live' : 'PBKDF2-SHA256 RBAC Active'}
         </span>
-        <button
-          type="button"
-          onClick={handleDemoFill}
-          className="text-sky-400 hover:text-sky-300 font-bold flex items-center gap-1"
-        >
-          <Sparkles className="w-3 h-3" /> Quick Demo Fill
-        </button>
+        <span className="text-[10px] font-mono text-slate-400">4 Isolated Roles</span>
+      </div>
+
+      {/* 1-Click Demo Logins for All 4 Roles */}
+      <div className="mb-5 space-y-2">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+          <Sparkles className="w-3 h-3 text-blue-600" />
+          1-Click Demo Role Login (password: <code className="font-mono text-slate-700">password123</code>)
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {DEMO_ACCOUNTS.map(acc => {
+            const Icon = acc.icon;
+            return (
+              <button
+                key={acc.role}
+                type="button"
+                disabled={loading}
+                onClick={() => handleDemoLogin(acc.email, acc.password)}
+                className={`flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-lg border text-[11px] font-bold transition-all ${acc.badgeClass}`}
+                title={`Sign in as ${acc.email}`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{acc.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Error Alert */}
       {errorMsg && (
-        <div className="mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+        <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* Login Form */}
+      {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Identifier (Email or Student ID) */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-slate-300 block">
-            Email Address or Student ID
+          <label className="text-xs font-bold text-slate-700 block">
+            Email Address or User ID
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-              <Mail className="w-4 h-4" />
-            </div>
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="e.g. student@lpu.in or 12214589"
               value={identifier}
               onChange={e => setIdentifier(e.target.value)}
-              className="w-full bg-slate-950/70 text-slate-100 text-xs rounded-xl pl-10 pr-3.5 py-3 border border-slate-700/80 focus:outline-none focus:border-sky-400 placeholder-slate-500"
+              placeholder="e.g. admin@project.com or 12214589"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15 transition-all"
               autoComplete="username"
             />
           </div>
         </div>
 
-        {/* Password */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-slate-300">Password</label>
+            <label className="text-xs font-bold text-slate-700">Password</label>
             <button
               type="button"
               onClick={onForgotPassword}
-              className="text-[11px] font-semibold text-sky-400 hover:text-sky-300 transition-colors"
+              className="text-[11px] text-blue-600 hover:text-blue-700 font-semibold transition-colors"
             >
               Forgot Password?
             </button>
           </div>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-              <Lock className="w-4 h-4" />
-            </div>
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type={showPassword ? 'text' : 'password'}
-              placeholder="••••••••••••"
               value={password}
               onChange={e => setPassword(e.target.value)}
-              className="w-full bg-slate-950/70 text-slate-100 text-xs rounded-xl pl-10 pr-10 py-3 border border-slate-700/80 focus:outline-none focus:border-sky-400 placeholder-slate-500"
+              placeholder="••••••••"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15 transition-all"
               autoComplete="current-password"
             />
             <button
               type="button"
-              onClick={() => setShowPassword(prev => !prev)}
-              className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300"
-              title={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword(p => !p)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Remember Me */}
-        <div className="flex items-center justify-between text-xs pt-1">
-          <label className="flex items-center gap-2 text-slate-300 cursor-pointer select-none">
+        <div className="flex items-center justify-between pt-1">
+          <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={e => setRememberMe(e.target.checked)}
-              className="w-4 h-4 rounded bg-slate-950 border-slate-700 text-sky-500 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-sky-500"
+              className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
             />
-            <span>Remember login on this device</span>
+            <span>Keep me signed in</span>
           </label>
+          <span className="text-[11px] text-emerald-700 flex items-center gap-1 font-medium">
+            <ShieldCheck className="w-3.5 h-3.5" /> Strict RBAC
+          </span>
         </div>
 
-        {/* Submit Button */}
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-sky-400 hover:from-sky-400 hover:to-sky-300 disabled:opacity-50 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-500/25 transition-all active:scale-95"
+          className="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
         >
-          {loading ? (
-            <span className="flex items-center gap-2">
-              <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-              Authenticating...
-            </span>
-          ) : (
-            <>
-              Sign In to Dashboard <ArrowRight className="w-4 h-4" />
-            </>
-          )}
+          {loading ? 'Verifying Credentials...' : 'Sign In to Role Dashboard'}
+          <ArrowRight className="w-4 h-4" />
         </button>
       </form>
 
-      {/* Switch to Registration */}
-      <div className="mt-6 pt-5 border-t border-slate-800 text-center text-xs text-slate-400">
-        <span>Don't have an LPU student account? </span>
+      <div className="mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
+        <span>Need a Student or Guest account? </span>
         <button
           type="button"
           onClick={onSwitchToRegister}
-          className="text-sky-400 hover:text-sky-300 font-bold transition-colors ml-1"
+          className="text-blue-600 hover:text-blue-700 font-bold transition-colors ml-1"
         >
           Create Account
         </button>
       </div>
-      </div>
+    </div>
+  );
+
+  if (isStandalone) {
+    return <div className="py-6">{cardContent}</div>;
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
+      {cardContent}
     </div>
   );
 };
